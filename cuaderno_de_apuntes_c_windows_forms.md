@@ -178,7 +178,14 @@ using (FolderBrowserDialog folderDialog = new FolderBrowserDialog())
    * Un botón que abra `Form2` pasándole por constructor el nombre de usuario, la acción realizada y el estado del modo oscuro.
    * En `Form2`, aplicar el color de fondo recibido y mostrar el usuario y la acción en dos `Label` distintos al pulsar un botón.
   
-4. /// <summary>
+# Reducción y restauración de `panel1` desde `pictureBox1`
+
+Fragmento de **C# (Windows Forms)** que alterna `panel1` entre su tamaño original y el tamaño de `pictureBox1` al hacer clic en este último, cambiando la imagen mostrada y forzando el redibujado de ambos controles.
+
+## Código C#
+
+```csharp
+/// <summary>
 /// Almacena el ancho original de <see cref="panel1"/> antes de reducirlo.
 /// El valor <c>-1</c> indica que aún no se ha guardado.
 /// </summary>
@@ -231,6 +238,10 @@ private void pictureBox1_Click(object sender, EventArgs e)
         panelReducido = false;
     }
 
+    // Fuerza el redibujado inmediato de ambos controles para reflejar los cambios en pantalla
+    pictureBox1.Refresh();
+    panel1.Refresh();
+}
     // Fuerza el redibujado inmediato de ambos controles para reflejar los cambios en pantalla
     pictureBox1.Refresh();
     panel1.Refresh();
