@@ -177,3 +177,61 @@ using (FolderBrowserDialog folderDialog = new FolderBrowserDialog())
 3. **Paso de datos a `Form2`**:
    * Un botón que abra `Form2` pasándole por constructor el nombre de usuario, la acción realizada y el estado del modo oscuro.
    * En `Form2`, aplicar el color de fondo recibido y mostrar el usuario y la acción en dos `Label` distintos al pulsar un botón.
+  
+4. /// <summary>
+/// Almacena el ancho original de <see cref="panel1"/> antes de reducirlo.
+/// El valor <c>-1</c> indica que aún no se ha guardado.
+/// </summary>
+private int anchoOriginalPanel = -1;
+
+/// <summary>
+/// Almacena el alto original de <see cref="panel1"/> antes de reducirlo.
+/// El valor <c>-1</c> indica que aún no se ha guardado.
+/// </summary>
+private int altoOriginalPanel = -1;
+
+/// <summary>
+/// Indica si <see cref="panel1"/> se encuentra actualmente reducido (<c>true</c>)
+/// o en su tamaño original (<c>false</c>).
+/// </summary>
+private bool panelReducido = false;
+
+/// <summary>
+/// Alterna el tamaño de <see cref="panel1"/> entre su tamaño original y el tamaño de
+/// <see cref="pictureBox1"/>, y actualiza la imagen mostrada al hacer clic en el <see cref="PictureBox"/>.
+/// </summary>
+/// <param name="sender">El control que originó el evento (normalmente <see cref="pictureBox1"/>).</param>
+/// <param name="e">Argumentos del evento de clic.</param>
+private void pictureBox1_Click(object sender, EventArgs e)
+{
+    // Guarda las dimensiones iniciales del panel solo la primera vez que se pulsa
+    if (anchoOriginalPanel == -1)
+    {
+        anchoOriginalPanel = panel1.Width;
+        altoOriginalPanel = panel1.Height;
+    }
+
+    // Elimina cualquier imagen de fondo para evitar que se superponga a la imagen principal
+    pictureBox1.BackgroundImage = null;
+
+    if (!panelReducido)
+    {
+        // Ajusta el panel al tamaño actual de pictureBox1 y cambia a la imagen de estado reducido
+        panel1.Width = pictureBox1.Width;
+        panel1.Height = pictureBox1.Height;
+        pictureBox1.Image = Properties.Resources.descarga__1_;
+        panelReducido = true;
+    }
+    else
+    {
+        // Restaura el panel a su tamaño original y vuelve a la imagen inicial
+        panel1.Width = anchoOriginalPanel;
+        panel1.Height = altoOriginalPanel;
+        pictureBox1.Image = Properties.Resources.descarga;
+        panelReducido = false;
+    }
+
+    // Fuerza el redibujado inmediato de ambos controles para reflejar los cambios en pantalla
+    pictureBox1.Refresh();
+    panel1.Refresh();
+}
