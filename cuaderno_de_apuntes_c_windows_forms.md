@@ -246,3 +246,34 @@ private void pictureBox1_Click(object sender, EventArgs e)
     pictureBox1.Refresh();
     panel1.Refresh();
 }
+
+# Abrir un formulario hijo dentro de un panel en WinForms
+
+Método en **C# (Windows Forms)** que carga un `Form` hijo dentro de `panelContenedor`, reemplazando el control previo si existía y adaptando el formulario al espacio del panel.
+
+## Código C#
+
+```csharp
+/// <summary>
+/// Muestra un formulario hijo dentro de <see cref="panelContenedor"/>, sustituyendo
+/// cualquier control cargado previamente en el contenedor.
+/// </summary>
+/// <param name="formularioHijo">Instancia del <see cref="Form"/> que se incrustará en el panel.</param>
+private void AbrirFormEnPanel(Form formularioHijo)
+{
+    // 1. Opcional: quitar el control anterior si solo se permite uno activo dentro del panel
+    if (this.panelContenedor.Controls.Count > 0)
+    {
+        this.panelContenedor.Controls.RemoveAt(0);
+    }
+
+    // 2. Configurar el formulario hijo para comportarse como un control embebido
+    formularioHijo.TopLevel = false; // Permite añadirlo a la colección Controls de otro contenedor
+    formularioHijo.FormBorderStyle = FormBorderStyle.None; // Opcional: elimina barra de título y bordes
+    formularioHijo.Dock = DockStyle.Fill; // Ajusta el formulario para ocupar todo el panelContenedor
+
+    // 3. Añadir al panel, guardar la referencia y mostrar el formulario
+    this.panelContenedor.Controls.Add(formularioHijo);
+    this.panelContenedor.Tag = formularioHijo; // Guarda el formulario activo en Tag para consultarlo luego
+    formularioHijo.Show();
+}
