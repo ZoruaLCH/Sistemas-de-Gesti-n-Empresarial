@@ -1,0 +1,1248 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Entrenador de Vocabulario: Inglés Técnico (IT) y Empleo</title>
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class'
+    };
+  </script>
+  <script>
+    // Aplicar tema oscuro antes de renderizar para evitar destellos blancos
+    (function () {
+      const savedTheme = localStorage.getItem('it_vocab_theme');
+      const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      if (savedTheme === 'dark' || (!savedTheme && prefersDark)) {
+        document.documentElement.classList.add('dark');
+      }
+    })();
+  </script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Font Awesome para iconos limpios -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+    @keyframes popIn {
+      0% { transform: scale(0.96); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop {
+      animation: popIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-5px); }
+      75% { transform: translateX(5px); }
+    }
+    .animate-shake {
+      animation: shake 0.3s ease-in-out;
+    }
+    /* Asegurar contraste legible en selects nativos en modo oscuro */
+    html.dark select option {
+      background-color: #1e293b;
+      color: #f1f5f9;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 min-h-screen flex flex-col selection:bg-indigo-100 selection:text-indigo-900 dark:selection:bg-indigo-900/60 dark:selection:text-indigo-200 transition-colors duration-200">
+
+  <!-- Barra de navegación superior -->
+  <header class="bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 sticky top-0 z-30 shadow-sm transition-colors duration-200">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-md shadow-indigo-200 dark:shadow-indigo-950/50">
+          <i class="fa-solid fa-microchip text-lg"></i>
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white leading-tight">IT & Job English Trainer</h1>
+          <p class="text-xs text-slate-500 dark:text-slate-400 hidden sm:block">Vocabulario técnico y laboral completo</p>
+        </div>
+      </div>
+
+      <!-- Controles derechos: Navegación entre Quiz/Glosario + Interruptor Modo Oscuro -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <nav id="main-nav" class="flex flex-wrap items-center gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl"></nav>
+
+        <!-- Botón toggle Modo Oscuro / Claro -->
+        <button id="btn-theme-toggle" onclick="toggleTheme()" aria-label="Cambiar entre modo claro y oscuro" title="Cambiar tema (Claro / Oscuro)" class="w-10 h-10 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-amber-400 flex items-center justify-center transition-all active:scale-95 shrink-0">
+          <i id="theme-icon" class="fa-solid fa-moon text-base"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Contenedor principal -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+    <!-- ==================== VISTA 1: QUIZ INTERACTIVO ==================== -->
+    <section id="view-quiz" class="space-y-6">
+
+      <!-- Panel de controles y configuración -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 sm:p-5 shadow-sm space-y-4 transition-colors duration-200">
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
+          <!-- Selector de categoría -->
+          <div class="md:col-span-5">
+            <label for="category-select" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
+              <i class="fa-solid fa-layer-group mr-1 text-indigo-500 dark:text-indigo-400"></i> Categoría / Tema
+            </label>
+            <select id="category-select" onchange="leaveReview()" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm font-medium text-slate-800 dark:text-slate-100 focus:border-indigo-500 dark:focus:border-indigo-400 focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-200 dark:focus:ring-indigo-500/30 transition">
+              <option value="ALL">Todas las categorías (Completo)</option>
+              <option value="A">A. Currículum, Empleo y Entrevistas</option>
+              <option value="B">B. Habilidades Blandas y Rasgos</option>
+              <option value="C">C. Hardware, Componentes y Periféricos</option>
+              <option value="D">D. El Teclado y Signos de Puntuación</option>
+              <option value="E">E. Acciones Técnicas, Inventario y Vida Digital</option>
+              <option value="F">F. Números Ordinales y Preposiciones</option>
+              <option value="G">G. Colocaciones y Familias Léxicas</option>
+            </select>
+          </div>
+
+          <!-- Dirección del idioma -->
+          <div class="md:col-span-4">
+            <label for="direction-select" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
+              <i class="fa-solid fa-language mr-1 text-indigo-500 dark:text-indigo-400"></i> Dirección de traducción
+            </label>
+            <select id="direction-select" onchange="leaveReview()" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm font-medium text-slate-800 dark:text-slate-100 focus:border-indigo-500 dark:focus:border-indigo-400 focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-200 dark:focus:ring-indigo-500/30 transition">
+              <option value="EN_ES">Inglés → Español</option>
+              <option value="ES_EN">Español → Inglés</option>
+              <option value="MIXED">Mixto (Aleatorio)</option>
+            </select>
+          </div>
+
+          <!-- Botón de repasar falladas -->
+          <div class="md:col-span-3">
+            <button id="btn-review-missed" onclick="toggleReviewMissed()" class="w-full rounded-xl border border-amber-300 dark:border-amber-700/60 bg-amber-50 dark:bg-amber-950/40 hover:bg-amber-100 dark:hover:bg-amber-900/50 text-amber-800 dark:text-amber-300 px-3.5 py-2.5 text-sm font-semibold transition flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed">
+              <i class="fa-solid fa-rotate-left"></i>
+              <span>Falladas (<span id="missed-count">0</span>)</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Opciones extra y estadísticas en vivo -->
+        <div class="pt-3 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-4">
+          <div class="inline-flex items-center gap-2 text-xs sm:text-sm text-indigo-700 dark:text-indigo-300 bg-indigo-50/70 dark:bg-indigo-950/60 px-3 py-1.5 rounded-lg border border-indigo-100 dark:border-indigo-800/60 font-medium">
+            <i class="fa-solid fa-filter text-indigo-500 dark:text-indigo-400"></i>
+            <span>Distractores inteligentes: misma categoría gramatical y semántica</span>
+          </div>
+
+          <!-- Marcadores -->
+          <div class="flex flex-wrap items-center gap-2.5 sm:gap-4 text-xs sm:text-sm font-semibold">
+            <div class="flex items-center gap-1.5 text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200/60 dark:border-emerald-800/50 px-3 py-1 rounded-lg">
+              <i class="fa-solid fa-circle-check"></i>
+              <span>Aciertos: <span id="stat-correct">0</span></span>
+            </div>
+            <div class="flex items-center gap-1.5 text-rose-700 dark:text-rose-300 bg-rose-50 dark:bg-rose-950/60 border border-rose-200/60 dark:border-rose-800/50 px-3 py-1 rounded-lg">
+              <i class="fa-solid fa-circle-xmark"></i>
+              <span>Fallos: <span id="stat-wrong">0</span></span>
+            </div>
+            <div class="flex items-center gap-1.5 text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/60 border border-amber-200/60 dark:border-amber-800/50 px-3 py-1 rounded-lg">
+              <i class="fa-solid fa-fire"></i>
+              <span>Racha: <span id="stat-streak">0</span></span>
+            </div>
+            <div class="flex items-center gap-1.5 text-indigo-700 dark:text-indigo-300 bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-200/60 dark:border-indigo-800/50 px-3 py-1 rounded-lg">
+              <i class="fa-solid fa-bullseye"></i>
+              <span id="stat-accuracy">0%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Barra de progreso de la ronda -->
+      <div class="space-y-1.5">
+        <div class="flex justify-between text-xs font-semibold text-slate-500 dark:text-slate-400">
+          <span id="round-label">Progreso de la ronda actual</span>
+          <span><span id="progress-current">1</span> / <span id="progress-total">0</span></span>
+        </div>
+        <div class="w-full h-2.5 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
+          <div id="progress-bar" class="h-full bg-indigo-600 dark:bg-indigo-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <!-- Tarjeta principal de pregunta -->
+      <div id="quiz-card" class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-lg shadow-slate-200/50 dark:shadow-slate-950/60 p-6 sm:p-10 animate-pop transition-colors duration-200">
+        <!-- Etiqueta de tema y pronunciación -->
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+          <span id="question-category-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-indigo-50 dark:bg-indigo-950/80 text-indigo-700 dark:text-indigo-300 border border-indigo-100 dark:border-indigo-800/70">
+            Categoría
+          </span>
+          <div class="flex items-center gap-2">
+            <button id="btn-speak" onclick="speakCurrentWord()" title="Escuchar pronunciación en inglés" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-indigo-100 dark:hover:bg-indigo-950/70 text-slate-700 dark:text-slate-200 hover:text-indigo-700 dark:hover:text-indigo-300 text-xs sm:text-sm font-semibold transition active:scale-95">
+              <i class="fa-solid fa-volume-high text-indigo-600 dark:text-indigo-400"></i>
+              <span>Pronunciar</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Palabra / Expresión a adivinar -->
+        <div class="text-center py-4 sm:py-6">
+          <p class="text-xs font-semibold uppercase tracking-widest text-slate-400 dark:text-slate-400 mb-2" id="prompt-subtitle">
+            ¿Qué significa esta palabra o expresión?
+          </p>
+          <h2 id="question-word" class="text-2xl sm:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight break-words">
+            Loading...
+          </h2>
+          <p id="question-hint" class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-2 hidden"></p>
+        </div>
+
+        <!-- Opciones de respuesta (4 botones) -->
+        <div id="options-container" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 mt-6">
+          <!-- Se generan dinámicamente con JS -->
+        </div>
+
+        <!-- Barra de retroalimentación y botón Siguiente -->
+        <div id="feedback-bar" class="mt-6 pt-5 border-t border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-4 hidden">
+          <div id="feedback-message" class="flex items-center gap-3 text-sm sm:text-base font-semibold">
+            <!-- Mensaje dinámico -->
+          </div>
+          <button id="btn-next" onclick="nextQuestion()" class="w-full sm:w-auto px-6 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 dark:bg-indigo-500 dark:hover:bg-indigo-600 text-white font-bold text-sm shadow-md shadow-indigo-200 dark:shadow-indigo-950/60 transition flex items-center justify-center gap-2 active:scale-95">
+            <span>Siguiente palabra</span>
+            <i class="fa-solid fa-arrow-right"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Tarjeta de Resumen Final de Ronda (oculta hasta completar la ronda) -->
+      <div id="summary-card" class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-lg dark:shadow-slate-950/60 p-6 sm:p-10 text-center space-y-6 hidden animate-pop">
+        <div class="w-16 h-16 rounded-2xl bg-indigo-100 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 flex items-center justify-center mx-auto text-3xl">
+          <i class="fa-solid fa-trophy"></i>
+        </div>
+        <div class="space-y-2">
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">¡Ronda completada!</h2>
+          <p class="text-slate-500 dark:text-slate-400 text-sm sm:text-base">Has practicado todas las palabras seleccionadas en esta sesión.</p>
+        </div>
+
+        <div class="grid grid-cols-3 gap-3 max-w-md mx-auto">
+          <div class="bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-100 dark:border-emerald-800/60 p-4 rounded-2xl">
+            <div class="text-2xl font-extrabold text-emerald-600 dark:text-emerald-400" id="summary-correct">0</div>
+            <div class="text-xs font-semibold text-emerald-800 dark:text-emerald-300 mt-1">Aciertos</div>
+          </div>
+          <div class="bg-rose-50 dark:bg-rose-950/50 border border-rose-100 dark:border-rose-800/60 p-4 rounded-2xl">
+            <div class="text-2xl font-extrabold text-rose-600 dark:text-rose-400" id="summary-wrong">0</div>
+            <div class="text-xs font-semibold text-rose-800 dark:text-rose-300 mt-1">Fallos</div>
+          </div>
+          <div class="bg-indigo-50 dark:bg-indigo-950/50 border border-indigo-100 dark:border-indigo-800/60 p-4 rounded-2xl">
+            <div class="text-2xl font-extrabold text-indigo-600 dark:text-indigo-400" id="summary-accuracy">0%</div>
+            <div class="text-xs font-semibold text-indigo-800 dark:text-indigo-300 mt-1">Precisión</div>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+          <button onclick="resetQuiz()" class="px-6 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 dark:bg-indigo-500 dark:hover:bg-indigo-600 text-white font-bold text-sm shadow-md shadow-indigo-200 dark:shadow-indigo-950/60 transition flex items-center gap-2">
+            <i class="fa-solid fa-shuffle"></i>
+            <span>Nueva ronda mezclada</span>
+          </button>
+          <button id="summary-btn-missed" onclick="startMissedReviewFromSummary()" class="px-6 py-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-sm shadow-md shadow-amber-200 dark:shadow-amber-950/60 transition flex items-center gap-2 hidden">
+            <i class="fa-solid fa-rotate-left"></i>
+            <span>Repasar las <span id="summary-missed-num">0</span> falladas</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Atajos de teclado informativos -->
+      <p class="text-center text-xs text-slate-400 dark:text-slate-500">
+        Atajos de teclado: usa las teclas <kbd class="px-1.5 py-0.5 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded text-slate-600 dark:text-slate-300 font-mono">1</kbd>-<kbd class="px-1.5 py-0.5 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded text-slate-600 dark:text-slate-300 font-mono">4</kbd> para responder, <kbd class="px-1.5 py-0.5 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded text-slate-600 dark:text-slate-300 font-mono">Espacio</kbd> o <kbd class="px-1.5 py-0.5 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded text-slate-600 dark:text-slate-300 font-mono">Enter</kbd> para continuar y <kbd class="px-1.5 py-0.5 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded text-slate-600 dark:text-slate-300 font-mono">R</kbd> para escuchar pronunciación.
+      </p>
+
+      <!-- Listado de palabras falladas -->
+      <div id="missed-panel" class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+        <div class="p-4 sm:px-6 flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800">
+          <h3 class="font-bold text-slate-900 dark:text-white flex items-center gap-2">
+            <i class="fa-solid fa-triangle-exclamation text-amber-500"></i>
+            Palabras falladas (<span id="missed-list-count">0</span>)
+          </h3>
+          <div class="flex gap-2">
+            <button onclick="startMissedReviewFromSummary()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-500 hover:bg-amber-600 text-white transition"><i class="fa-solid fa-rotate-left mr-1"></i>Repasar</button>
+            <button onclick="clearMissed()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition"><i class="fa-solid fa-trash mr-1"></i>Vaciar</button>
+          </div>
+        </div>
+        <div id="missed-list" class="divide-y divide-slate-100 dark:divide-slate-800"></div>
+      </div>
+    </section>
+
+    <!-- ==================== VISTA 2: GLOSARIO COMPLETO ==================== -->
+    <section id="view-glossary" class="hidden space-y-5">
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 sm:p-5 shadow-sm space-y-4 transition-colors duration-200">
+        <div class="flex flex-col sm:flex-row gap-3">
+          <div class="relative flex-1">
+            <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 dark:text-slate-500"></i>
+            <input type="text" id="glossary-search" oninput="renderGlossary()" placeholder="Buscar palabra en inglés o significado en español..." class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 focus:bg-white dark:focus:bg-slate-800 focus:border-indigo-500 dark:focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-200 dark:focus:ring-indigo-500/30 text-sm">
+          </div>
+          <select id="glossary-category" onchange="renderGlossary()" class="sm:w-72 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm font-medium text-slate-800 dark:text-slate-100 focus:border-indigo-500 dark:focus:border-indigo-400 focus:bg-white dark:focus:bg-slate-800 focus:outline-none">
+            <option value="ALL">Todas las categorías</option>
+            <option value="A">A. Currículum, Empleo y Entrevistas</option>
+            <option value="B">B. Habilidades Blandas y Rasgos</option>
+            <option value="C">C. Hardware, Componentes y Periféricos</option>
+            <option value="D">D. El Teclado y Signos de Puntuación</option>
+            <option value="E">E. Acciones Técnicas, Inventario y Vida Digital</option>
+            <option value="F">F. Números Ordinales y Preposiciones</option>
+            <option value="G">G. Colocaciones y Familias Léxicas</option>
+          </select>
+        </div>
+        <div class="text-xs text-slate-500 dark:text-slate-400 flex justify-between items-center">
+          <span>Mostrando <strong id="glossary-visible-count" class="text-slate-800 dark:text-slate-200">0</strong> términos. Haz clic en el altavoz para escuchar la pronunciación.</span>
+        </div>
+      </div>
+
+      <!-- Tabla/Lista responsive de vocabulario -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden transition-colors duration-200">
+        <div class="divide-y divide-slate-100 dark:divide-slate-800" id="glossary-list">
+          <!-- Filas generadas dinámicamente -->
+        </div>
+      </div>
+    </section>
+
+  <section id="view-gap" class="hidden space-y-5"></section>
+    <section id="view-grammar" class="hidden space-y-4"></section>
+    <section id="view-defs" class="hidden space-y-5"></section>
+  </main>
+
+  <script>
+    // =========================================================================
+    // GESTIÓN DEL MODO OSCURO / CLARO
+    // =========================================================================
+    function syncThemeIcon() {
+      const isDark = document.documentElement.classList.contains('dark');
+      const icon = document.getElementById('theme-icon');
+      if (!icon) return;
+      if (isDark) {
+        icon.className = 'fa-solid fa-sun text-base';
+      } else {
+        icon.className = 'fa-solid fa-moon text-base';
+      }
+    }
+
+    function toggleTheme() {
+      const html = document.documentElement;
+      const isDark = html.classList.toggle('dark');
+      localStorage.setItem('it_vocab_theme', isDark ? 'dark' : 'light');
+      syncThemeIcon();
+    }
+
+    // =========================================================================
+    // BASE DE DATOS COMPLETA DEL VOCABULARIO (TODAS LAS SECCIONES DEL DOCUMENTO)
+    // =========================================================================
+    const CATEGORIES = {
+      A: "A. Currículum, Empleo y Entrevistas",
+      B: "B. Habilidades Blandas y Rasgos Personales",
+      C: "C. Hardware, Componentes y Periféricos",
+      D: "D. El Teclado y Signos de Puntuación",
+      E: "E. Acciones Técnicas, Inventario y Vida Digital",
+      F: "F. Números Ordinales y Preposiciones de Lugar",
+      G: "G. Colocaciones y Familias Léxicas"
+    };
+
+    const SUBCATEGORIES = {
+      A_docs: "Documentos y ofertas",
+      A_profile: "Perfil y trayectoria",
+      A_contract: "Modalidad y condiciones",
+      A_verbs: "Verbos de empleo",
+      B_skills: "Habilidades y competencias",
+      B_adjectives: "Adjetivos de personalidad",
+      C_internal: "Componentes internos",
+      C_connectors: "Carcasa, puertos y conexiones",
+      C_peripherals: "Equipos y periféricos externos",
+      D_keys: "Teclas y zonas del teclado",
+      D_punctuation: "Signos de puntuación y símbolos",
+      E_verbs: "Verbos y acciones técnicas",
+      E_nouns_inv: "Objetos digitales e inventario",
+      E_adjectives: "Adjetivos descriptivos técnicos",
+      F_ordinals: "Números ordinales",
+      F_prepositions: "Preposiciones de lugar",
+      G_collocations: "Colocaciones verbo + sustantivo",
+      G_families: "Familias de palabras"
+    };
+
+    // Subcategorías afines de respaldo (misma categoría gramatical) solo si una subcategoría tuviera < 4 ítems
+    const RELATED_SUBCATEGORIES = {
+      A_verbs: ["E_verbs"],
+      A_docs: ["A_profile", "A_contract"],
+      A_profile: ["A_docs", "A_contract"],
+      A_contract: ["A_profile", "A_docs"],
+      B_skills: ["B_adjectives"],
+      B_adjectives: ["B_skills", "E_adjectives"],
+      C_internal: ["C_connectors", "C_peripherals"],
+      C_connectors: ["C_internal", "C_peripherals"],
+      C_peripherals: ["C_internal", "C_connectors"],
+      D_keys: ["D_punctuation"],
+      D_punctuation: ["D_keys"],
+      E_verbs: ["A_verbs"],
+      E_nouns_inv: ["C_peripherals"],
+      E_adjectives: ["B_adjectives"],
+      F_ordinals: [],
+      F_prepositions: [],
+      G_collocations: ["E_verbs"],
+      G_families: ["A_docs", "A_profile"]
+    };
+
+    const VOCABULARY = [
+      // --- SECCIÓN A: Currículum, Empleo y Entrevistas ---
+      { id: "a1", cat: "A", subcat: "A_docs", en: "CV / curriculum vitae / résumé", es: "currículum vitae" },
+      { id: "a2", cat: "A", subcat: "A_docs", en: "covering letter / cover letter", es: "carta de presentación" },
+      { id: "a3", cat: "A", subcat: "A_docs", en: "job advert / advertisement", es: "oferta / anuncio de empleo" },
+      { id: "a4", cat: "A", subcat: "A_docs", en: "job description", es: "descripción del puesto" },
+      { id: "a5", cat: "A", subcat: "A_profile", en: "career objectives", es: "objetivos profesionales" },
+      { id: "a6", cat: "A", subcat: "A_profile", en: "educational background", es: "formación académica" },
+      { id: "a7", cat: "A", subcat: "A_profile", en: "vocational training / qualification", es: "formación profesional / titulación de FP" },
+      { id: "a8", cat: "A", subcat: "A_profile", en: "work experience", es: "experiencia laboral" },
+      { id: "a9", cat: "A", subcat: "A_contract", en: "part-time", es: "a tiempo parcial" },
+      { id: "a10", cat: "A", subcat: "A_contract", en: "full-time", es: "a tiempo completo" },
+      { id: "a11", cat: "A", subcat: "A_contract", en: "temporary", es: "temporal" },
+      { id: "a12", cat: "A", subcat: "A_contract", en: "permanent", es: "indefinido (fijo)" },
+      { id: "a13", cat: "A", subcat: "A_contract", en: "starting salary", es: "salario inicial" },
+      { id: "a14", cat: "A", subcat: "A_contract", en: "holiday leave", es: "días de vacaciones" },
+      { id: "a15", cat: "A", subcat: "A_contract", en: "sick leave", es: "baja por enfermedad" },
+      { id: "a16", cat: "A", subcat: "A_contract", en: "remote working", es: "teletrabajo / trabajo en remoto" },
+      { id: "a17", cat: "A", subcat: "A_contract", en: "retirement benefits", es: "prestaciones / beneficios de jubilación" },
+      { id: "a18", cat: "A", subcat: "A_contract", en: "opportunities for advancement", es: "oportunidades de ascenso / promoción" },
+      { id: "a19", cat: "A", subcat: "A_contract", en: "overtime", es: "horas extra" },
+      { id: "a20", cat: "A", subcat: "A_contract", en: "shifts", es: "turnos" },
+      { id: "a21", cat: "A", subcat: "A_contract", en: "schedule", es: "horario / planificación" },
+      { id: "a22", cat: "A", subcat: "A_verbs", en: "hire / recruit", es: "contratar / reclutar" },
+      { id: "a23", cat: "A", subcat: "A_verbs", en: "retire", es: "jubilarse" },
+      { id: "a24", cat: "A", subcat: "A_verbs", en: "fire", es: "despedir" },
+      { id: "a25", cat: "A", subcat: "A_docs", en: "references", es: "referencias" },
+
+      // --- SECCIÓN B: Habilidades Blandas (Soft Skills) y Rasgos Personales ---
+      { id: "b1", cat: "B", subcat: "B_skills", en: "hard skills", es: "habilidades técnicas (duras)" },
+      { id: "b2", cat: "B", subcat: "B_skills", en: "soft skills", es: "habilidades blandas" },
+      { id: "b3", cat: "B", subcat: "B_skills", en: "people skills", es: "habilidades sociales / trato con la gente" },
+      { id: "b4", cat: "B", subcat: "B_skills", en: "teamwork", es: "trabajo en equipo" },
+      { id: "b5", cat: "B", subcat: "B_skills", en: "time management", es: "gestión del tiempo" },
+      { id: "b6", cat: "B", subcat: "B_skills", en: "problem-solving", es: "resolución de problemas" },
+      { id: "b7", cat: "B", subcat: "B_skills", en: "multi-tasking / good at multi-tasking", es: "multitarea / bueno haciendo varias cosas a la vez" },
+      { id: "b8", cat: "B", subcat: "B_adjectives", en: "hard-working", es: "trabajador/a" },
+      { id: "b9", cat: "B", subcat: "B_adjectives", en: "diligent", es: "diligente, aplicado/a" },
+      { id: "b10", cat: "B", subcat: "B_adjectives", en: "reliable", es: "fiable, responsable" },
+      { id: "b11", cat: "B", subcat: "B_adjectives", en: "organised", es: "organizado/a" },
+      { id: "b12", cat: "B", subcat: "B_adjectives", en: "energetic", es: "enérgico/a" },
+      { id: "b13", cat: "B", subcat: "B_adjectives", en: "ambitious", es: "ambicioso/a" },
+      { id: "b14", cat: "B", subcat: "B_adjectives", en: "sensitive", es: "sensible (atento/a a los sentimientos/actitudes de otros)" },
+      { id: "b15", cat: "B", subcat: "B_adjectives", en: "creative", es: "creativo/a" },
+      { id: "b16", cat: "B", subcat: "B_adjectives", en: "easy-going", es: "de trato fácil, relajado/a" },
+      { id: "b17", cat: "B", subcat: "B_adjectives", en: "fast learner", es: "de aprendizaje rápido" },
+      { id: "b18", cat: "B", subcat: "B_adjectives", en: "outgoing", es: "extrovertido/a" },
+      { id: "b19", cat: "B", subcat: "B_adjectives", en: "shy", es: "tímido/a" },
+      { id: "b20", cat: "B", subcat: "B_adjectives", en: "confident", es: "seguro/a de sí mismo/a" },
+      { id: "b21", cat: "B", subcat: "B_adjectives", en: "insecure", es: "inseguro/a" },
+      { id: "b22", cat: "B", subcat: "B_adjectives", en: "knowledgeable", es: "bien informado/a, con muchos conocimientos" },
+
+      // --- SECCIÓN C: Hardware, Componentes y Periféricos ---
+      { id: "c1", cat: "C", subcat: "C_internal", en: "hardware", es: "hardware (componentes físicos)" },
+      { id: "c2", cat: "C", subcat: "C_internal", en: "software", es: "software (programas)" },
+      { id: "c3", cat: "C", subcat: "C_peripherals", en: "desktop", es: "ordenador de sobremesa" },
+      { id: "c4", cat: "C", subcat: "C_peripherals", en: "laptop", es: "ordenador portátil" },
+      { id: "c5", cat: "C", subcat: "C_internal", en: "processor (CPU)", es: "procesador (CPU)" },
+      { id: "c6", cat: "C", subcat: "C_internal", en: "motherboard", es: "placa base" },
+      { id: "c7", cat: "C", subcat: "C_internal", en: "RAM chip / memory module", es: "chip de RAM / módulo de memoria" },
+      { id: "c8", cat: "C", subcat: "C_internal", en: "solid-state drive (SSD)", es: "unidad de estado sólido (SSD)" },
+      { id: "c9", cat: "C", subcat: "C_internal", en: "graphics card", es: "tarjeta gráfica" },
+      { id: "c10", cat: "C", subcat: "C_internal", en: "power supply unit (PSU)", es: "fuente de alimentación (PSU)" },
+      { id: "c11", cat: "C", subcat: "C_internal", en: "heat sink and fan", es: "disipador de calor y ventilador" },
+      { id: "c12", cat: "C", subcat: "C_connectors", en: "USB port", es: "puerto USB" },
+      { id: "c13", cat: "C", subcat: "C_internal", en: "network card", es: "tarjeta de red" },
+      { id: "c14", cat: "C", subcat: "C_connectors", en: "case", es: "carcasa, chasis" },
+      { id: "c15", cat: "C", subcat: "C_connectors", en: "front panel", es: "panel frontal" },
+      { id: "c16", cat: "C", subcat: "C_connectors", en: "side panel", es: "panel lateral" },
+      { id: "c17", cat: "C", subcat: "C_connectors", en: "slot", es: "ranura" },
+      { id: "c18", cat: "C", subcat: "C_connectors", en: "socket", es: "enchufe, zócalo, conector" },
+      { id: "c19", cat: "C", subcat: "C_connectors", en: "cable", es: "cable" },
+      { id: "c20", cat: "C", subcat: "C_connectors", en: "clip", es: "clip o pestaña de sujeción" },
+      { id: "c21", cat: "C", subcat: "C_connectors", en: "switch", es: "interruptor o conmutador" },
+      { id: "c22", cat: "C", subcat: "C_peripherals", en: "peripherals", es: "periféricos" },
+      { id: "c23", cat: "C", subcat: "C_peripherals", en: "monitor", es: "monitor" },
+      { id: "c24", cat: "C", subcat: "C_peripherals", en: "IFP (Interactive Flat Panel)", es: "panel plano interactivo (IFP)" },
+      { id: "c25", cat: "C", subcat: "C_peripherals", en: "printer", es: "impresora" },
+      { id: "c26", cat: "C", subcat: "C_peripherals", en: "scanner", es: "escáner" },
+      { id: "c27", cat: "C", subcat: "C_peripherals", en: "barcode scanner", es: "escáner de códigos de barras" },
+      { id: "c28", cat: "C", subcat: "C_peripherals", en: "webcam", es: "cámara web" },
+      { id: "c29", cat: "C", subcat: "C_peripherals", en: "microphone", es: "micrófono" },
+      { id: "c30", cat: "C", subcat: "C_peripherals", en: "speakers", es: "altavoces" },
+      { id: "c31", cat: "C", subcat: "C_peripherals", en: "headset", es: "auriculares con micrófono" },
+      { id: "c32", cat: "C", subcat: "C_peripherals", en: "touchpad", es: "panel táctil" },
+      { id: "c33", cat: "C", subcat: "C_peripherals", en: "stylus pen", es: "lápiz óptico" },
+      { id: "c34", cat: "C", subcat: "C_peripherals", en: "gaming controller", es: "mando de videojuegos" },
+      { id: "c35", cat: "C", subcat: "C_peripherals", en: "touch screen", es: "pantalla táctil" },
+      { id: "c36", cat: "C", subcat: "C_peripherals", en: "remote control", es: "mando a distancia" },
+      { id: "c37", cat: "C", subcat: "C_peripherals", en: "power bank", es: "batería externa" },
+      { id: "c38", cat: "C", subcat: "C_peripherals", en: "USB charger", es: "cargador USB" },
+
+      // --- SECCIÓN D: El Teclado y Signos de Puntuación ---
+      { id: "d1", cat: "D", subcat: "D_keys", en: "function keys (F1–F12)", es: "teclas de función" },
+      { id: "d2", cat: "D", subcat: "D_keys", en: "navigation keys", es: "teclas de navegación" },
+      { id: "d3", cat: "D", subcat: "D_keys", en: "arrow keys", es: "teclas de flecha" },
+      { id: "d4", cat: "D", subcat: "D_keys", en: "modifier keys (Shift, Ctrl, Alt)", es: "teclas modificadoras" },
+      { id: "d5", cat: "D", subcat: "D_keys", en: "numeric pad", es: "teclado numérico" },
+      { id: "d6", cat: "D", subcat: "D_keys", en: "space bar", es: "barra espaciadora" },
+      { id: "d7", cat: "D", subcat: "D_keys", en: "backspace key", es: "tecla de retroceso" },
+      { id: "d8", cat: "D", subcat: "D_keys", en: "delete key", es: "tecla suprimir" },
+      { id: "d9", cat: "D", subcat: "D_keys", en: "escape key", es: "tecla escape" },
+      { id: "d10", cat: "D", subcat: "D_keys", en: "enter / return key", es: "tecla intro o retorno" },
+      { id: "d11", cat: "D", subcat: "D_keys", en: "caps lock key", es: "tecla bloq mayús" },
+      { id: "d12", cat: "D", subcat: "D_keys", en: "tab key", es: "tecla tabulador" },
+      { id: "d13", cat: "D", subcat: "D_keys", en: "Copilot key", es: "tecla Copilot" },
+      { id: "d14", cat: "D", subcat: "D_punctuation", en: "full stop", es: "punto" },
+      { id: "d15", cat: "D", subcat: "D_punctuation", en: "comma", es: "coma" },
+      { id: "d16", cat: "D", subcat: "D_punctuation", en: "colon", es: "dos puntos" },
+      { id: "d17", cat: "D", subcat: "D_punctuation", en: "semicolon", es: "punto y coma" },
+      { id: "d18", cat: "D", subcat: "D_punctuation", en: "question mark", es: "signo de interrogación" },
+      { id: "d19", cat: "D", subcat: "D_punctuation", en: "exclamation mark", es: "signo de exclamación" },
+      { id: "d20", cat: "D", subcat: "D_punctuation", en: "apostrophe", es: "apóstrofo" },
+      { id: "d21", cat: "D", subcat: "D_punctuation", en: "quotation marks", es: "comillas" },
+      { id: "d22", cat: "D", subcat: "D_punctuation", en: "brackets", es: "paréntesis o corchetes" },
+      { id: "d23", cat: "D", subcat: "D_punctuation", en: "hyphen", es: "guion" },
+      { id: "d24", cat: "D", subcat: "D_punctuation", en: "underscore", es: "guion bajo" },
+      { id: "d25", cat: "D", subcat: "D_punctuation", en: "slash", es: "barra inclinada" },
+      { id: "d26", cat: "D", subcat: "D_punctuation", en: "asterisk", es: "asterisco" },
+      { id: "d27", cat: "D", subcat: "D_punctuation", en: "at symbol (@)", es: "arroba (@)" },
+      { id: "d28", cat: "D", subcat: "D_punctuation", en: "and symbol (&)", es: "símbolo «y» comercial (&)" },
+
+      // --- SECCIÓN E: Acciones Técnicas, Inventario y Vida Digital ---
+      { id: "e1", cat: "E", subcat: "E_verbs", en: "assemble", es: "montar" },
+      { id: "e2", cat: "E", subcat: "E_verbs", en: "install", es: "instalar" },
+      { id: "e3", cat: "E", subcat: "E_verbs", en: "configure", es: "configurar" },
+      { id: "e4", cat: "E", subcat: "E_verbs", en: "connect", es: "conectar" },
+      { id: "e5", cat: "E", subcat: "E_verbs", en: "disconnect", es: "desconectar" },
+      { id: "e6", cat: "E", subcat: "E_verbs", en: "plug in", es: "enchufar" },
+      { id: "e7", cat: "E", subcat: "E_verbs", en: "unplug", es: "desenchufar" },
+      { id: "e8", cat: "E", subcat: "E_verbs", en: "turn on", es: "encender" },
+      { id: "e9", cat: "E", subcat: "E_verbs", en: "turn off", es: "apagar" },
+      { id: "e10", cat: "E", subcat: "E_verbs", en: "screw", es: "atornillar" },
+      { id: "e11", cat: "E", subcat: "E_verbs", en: "unscrew", es: "desatornillar" },
+      { id: "e12", cat: "E", subcat: "E_verbs", en: "insert", es: "insertar" },
+      { id: "e13", cat: "E", subcat: "E_verbs", en: "remove", es: "quitar o extraer" },
+      { id: "e14", cat: "E", subcat: "E_verbs", en: "attach", es: "fijar o sujetar" },
+      { id: "e15", cat: "E", subcat: "E_verbs", en: "detach", es: "soltar o separar" },
+      { id: "e16", cat: "E", subcat: "E_verbs", en: "troubleshoot", es: "diagnosticar y solucionar fallos" },
+      { id: "e17", cat: "E", subcat: "E_verbs", en: "repair", es: "reparar" },
+      { id: "e18", cat: "E", subcat: "E_verbs", en: "test", es: "probar" },
+      { id: "e19", cat: "E", subcat: "E_verbs", en: "check", es: "comprobar" },
+      { id: "e20", cat: "E", subcat: "E_verbs", en: "maintain", es: "mantener" },
+      { id: "e21", cat: "E", subcat: "E_verbs", en: "upgrade", es: "actualizar o mejorar" },
+      { id: "e22", cat: "E", subcat: "E_verbs", en: "operate", es: "manejar, hacer funcionar" },
+      { id: "e23", cat: "E", subcat: "E_verbs", en: "upload", es: "subir (a un servidor)" },
+      { id: "e24", cat: "E", subcat: "E_verbs", en: "download", es: "descargar" },
+      { id: "e25", cat: "E", subcat: "E_verbs", en: "store", es: "almacenar" },
+      { id: "e26", cat: "E", subcat: "E_verbs", en: "input", es: "introducir datos" },
+      { id: "e27", cat: "E", subcat: "E_nouns_inv", en: "cashpoint / ATM", es: "cajero automático" },
+      { id: "e28", cat: "E", subcat: "E_nouns_inv", en: "word processor", es: "procesador de textos" },
+      { id: "e29", cat: "E", subcat: "E_nouns_inv", en: "database", es: "base de datos" },
+      { id: "e30", cat: "E", subcat: "E_nouns_inv", en: "in stock", es: "en stock" },
+      { id: "e31", cat: "E", subcat: "E_nouns_inv", en: "run out of", es: "quedarse sin existencias" },
+      { id: "e32", cat: "E", subcat: "E_nouns_inv", en: "overstocked", es: "tener exceso de stock" },
+      { id: "e33", cat: "E", subcat: "E_nouns_inv", en: "reorder", es: "volver a pedir" },
+      { id: "e34", cat: "E", subcat: "E_adjectives", en: "obsolete", es: "obsoleto/a" },
+      { id: "e35", cat: "E", subcat: "E_adjectives", en: "broken", es: "roto/a, averiado/a" },
+      { id: "e36", cat: "E", subcat: "E_adjectives", en: "cheap", es: "barato/a" },
+      { id: "e37", cat: "E", subcat: "E_adjectives", en: "expensive", es: "caro/a" },
+      { id: "e38", cat: "E", subcat: "E_adjectives", en: "heavy", es: "pesado/a" },
+      { id: "e39", cat: "E", subcat: "E_adjectives", en: "light", es: "ligero/a" },
+      { id: "e40", cat: "E", subcat: "E_adjectives", en: "fast", es: "rápido/a" },
+      { id: "e41", cat: "E", subcat: "E_adjectives", en: "slow", es: "lento/a" },
+      { id: "e42", cat: "E", subcat: "E_adjectives", en: "quiet", es: "silencioso/a" },
+      { id: "e43", cat: "E", subcat: "E_adjectives", en: "loud", es: "ruidoso/a" },
+      { id: "e44", cat: "E", subcat: "E_adjectives", en: "useful", es: "útil" },
+      { id: "e45", cat: "E", subcat: "E_adjectives", en: "useless", es: "inútil, inservible" },
+      { id: "e46", cat: "E", subcat: "E_adjectives", en: "wide", es: "ancho/a" },
+      { id: "e47", cat: "E", subcat: "E_adjectives", en: "narrow", es: "estrecho/a" },
+      { id: "e48", cat: "E", subcat: "E_adjectives", en: "basic", es: "básico/a" },
+      { id: "e49", cat: "E", subcat: "E_adjectives", en: "advanced", es: "avanzado/a" },
+
+      // --- SECCIÓN F: Números Ordinales y Preposiciones de Lugar ---
+      { id: "f1", cat: "F", subcat: "F_ordinals", en: "first (1st)", es: "primero/a" },
+      { id: "f2", cat: "F", subcat: "F_ordinals", en: "second (2nd)", es: "segundo/a" },
+      { id: "f3", cat: "F", subcat: "F_ordinals", en: "third (3rd)", es: "tercero/a" },
+      { id: "f4", cat: "F", subcat: "F_ordinals", en: "fourth (4th)", es: "cuarto/a" },
+      { id: "f5", cat: "F", subcat: "F_ordinals", en: "fifth (5th)", es: "quinto/a" },
+      { id: "f6", cat: "F", subcat: "F_ordinals", en: "sixth (6th)", es: "sexto/a" },
+      { id: "f7", cat: "F", subcat: "F_ordinals", en: "seventh (7th)", es: "séptimo/a" },
+      { id: "f8", cat: "F", subcat: "F_ordinals", en: "eighth (8th)", es: "octavo/a" },
+      { id: "f9", cat: "F", subcat: "F_ordinals", en: "ninth (9th)", es: "noveno/a" },
+      { id: "f10", cat: "F", subcat: "F_ordinals", en: "tenth (10th)", es: "décimo/a" },
+      { id: "f11", cat: "F", subcat: "F_ordinals", en: "twenty-third (23rd)", es: "vigesimotercero/a" },
+      { id: "f12", cat: "F", subcat: "F_ordinals", en: "thirtieth (30th)", es: "trigésimo/a" },
+      { id: "f13", cat: "F", subcat: "F_ordinals", en: "thirty-first (31st)", es: "trigesimoprimero/a" },
+      { id: "f14", cat: "F", subcat: "F_ordinals", en: "forty-fifth (45th)", es: "cuadragesimoquinto/a" },
+      { id: "f15", cat: "F", subcat: "F_prepositions", en: "between", es: "entre" },
+      { id: "f16", cat: "F", subcat: "F_prepositions", en: "next to / beside", es: "al lado de / junto a" },
+      { id: "f17", cat: "F", subcat: "F_prepositions", en: "above", es: "por encima de" },
+      { id: "f18", cat: "F", subcat: "F_prepositions", en: "below", es: "por debajo de" },
+      { id: "f19", cat: "F", subcat: "F_prepositions", en: "under", es: "debajo de" },
+      { id: "f20", cat: "F", subcat: "F_prepositions", en: "over", es: "sobre, encima de" },
+      { id: "f21", cat: "F", subcat: "F_prepositions", en: "in the middle of", es: "en el medio de" },
+
+      // --- SECCIÓN G: Colocaciones y Familias Léxicas del Documento ---
+      { id: "g1", cat: "G", subcat: "G_collocations", en: "access the Internet", es: "acceder a Internet" },
+      { id: "g2", cat: "G", subcat: "G_collocations", en: "keep records", es: "llevar un registro / conservar datos" },
+      { id: "g3", cat: "G", subcat: "G_collocations", en: "give presentations", es: "hacer presentaciones" },
+      { id: "g4", cat: "G", subcat: "G_collocations", en: "enter a PIN", es: "introducir un PIN" },
+      { id: "g5", cat: "G", subcat: "G_collocations", en: "transfer money", es: "transferir dinero" },
+      { id: "g6", cat: "G", subcat: "G_collocations", en: "do research", es: "investigar / hacer búsquedas" },
+      { id: "g7", cat: "G", subcat: "G_collocations", en: "carry out transactions", es: "realizar transacciones" },
+      { id: "g8", cat: "G", subcat: "G_families", en: "employment", es: "empleo" },
+      { id: "g9", cat: "G", subcat: "G_families", en: "employer", es: "empleador/a" },
+      { id: "g10", cat: "G", subcat: "G_families", en: "employee", es: "empleado/a" },
+      { id: "g11", cat: "G", subcat: "G_families", en: "interview", es: "entrevista" },
+      { id: "g12", cat: "G", subcat: "G_families", en: "interviewer", es: "entrevistador/a" },
+      { id: "g13", cat: "G", subcat: "G_families", en: "interviewee", es: "persona entrevistada" },
+      { id: "g14", cat: "G", subcat: "C_peripherals", en: "ink-jet printer", es: "impresora de inyección de tinta" }
+    ];
+
+    // =========================================================================
+    // ESTADO DE LA APLICACIÓN
+    // =========================================================================
+    let state = {
+      deck: [],
+      currentIndex: 0,
+      answered: false,
+      correctCount: 0,
+      wrongCount: 0,
+      streak: 0,
+      missedIds: new Set(),
+      reviewMissedMode: false,
+      currentOptions: [],
+      currentDirection: 'EN_ES'
+    };
+
+    // =========================================================================
+    // UTILIDADES
+    // =========================================================================
+    function shuffleArray(array) {
+      const arr = [...array];
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    let _voices = [], _utt = null;
+    function loadVoices() { if ('speechSynthesis' in window) _voices = window.speechSynthesis.getVoices(); }
+    if ('speechSynthesis' in window) { loadVoices(); window.speechSynthesis.onvoiceschanged = loadVoices; }
+
+    function speakText(text, raw) {
+      if (!('speechSynthesis' in window)) { alert('Tu navegador no admite síntesis de voz.'); return; }
+      const synth = window.speechSynthesis;
+      // Vocabulario: quitar variantes y paréntesis. Frases completas (raw): leer tal cual.
+      const clean = raw ? String(text) : String(text).split(' / ')[0].replace(/\(.*?\)/g, '').trim();
+      if (!_voices.length) loadVoices();
+      const en = _voices.filter(v => /^en[-_]/i.test(v.lang));
+      const voice = en.find(v => /^en[-_]GB/i.test(v.lang)) || en.find(v => /^en[-_]US/i.test(v.lang)) || en[0];
+      synth.cancel();
+      // Pequeña pausa tras cancel(): evita que Chrome ignore la nueva locución
+      setTimeout(() => {
+        _utt = new SpeechSynthesisUtterance(clean); // referencia global para que no la recoja el recolector
+        _utt.lang = voice ? voice.lang : 'en-GB';
+        if (voice) _utt.voice = voice;
+        _utt.rate = 0.95;
+        synth.resume();
+        synth.speak(_utt);
+      }, 60);
+    }
+
+    function speakCurrentWord() {
+      const currentItem = state.deck[state.currentIndex];
+      if (currentItem) {
+        speakText(currentItem.en);
+      }
+    }
+
+    // =========================================================================
+    // LÓGICA DEL QUIZ
+    // =========================================================================
+    function getFilteredPool() {
+      const selectedCat = document.getElementById('category-select').value;
+      if (state.reviewMissedMode) {
+        return VOCABULARY.filter(item => state.missedIds.has(item.id));
+      }
+      if (selectedCat === 'ALL') {
+        return [...VOCABULARY];
+      }
+      return VOCABULARY.filter(item => item.cat === selectedCat);
+    }
+
+    function resetQuiz() {
+      const pool = getFilteredPool();
+      if (pool.length === 0) {
+        state.reviewMissedMode = false;
+        updateMissedButtonUI();
+        return resetQuiz();
+      }
+
+      state.deck = shuffleArray(pool);
+      state.currentIndex = 0;
+      state.answered = false;
+      state.correctCount = 0;
+      state.wrongCount = 0;
+      state.streak = 0;
+
+      document.getElementById('quiz-card').classList.remove('hidden');
+      document.getElementById('summary-card').classList.add('hidden');
+
+      updateStatsUI();
+      renderCurrentQuestion();
+    }
+
+    function toggleReviewMissed() {
+      if (state.missedIds.size === 0 && !state.reviewMissedMode) return;
+      state.reviewMissedMode = !state.reviewMissedMode;
+      updateMissedButtonUI();
+      resetQuiz();
+    }
+
+    function startMissedReviewFromSummary() {
+      if (state.missedIds.size === 0) return;
+      state.reviewMissedMode = true;
+      updateMissedButtonUI();
+      resetQuiz();
+    }
+
+    function updateMissedButtonUI() {
+      const btn = document.getElementById('btn-review-missed');
+      const countSpan = document.getElementById('missed-count');
+      if (countSpan) countSpan.textContent = state.missedIds.size;
+
+      if (state.reviewMissedMode) {
+        btn.className = "w-full rounded-xl border border-amber-600 bg-amber-500 hover:bg-amber-600 text-white px-3.5 py-2.5 text-sm font-semibold transition flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed";
+        btn.innerHTML = `<i class="fa-solid fa-xmark"></i> <span>Salir repaso (${state.missedIds.size})</span>`;
+      } else {
+        btn.className = "w-full rounded-xl border border-amber-300 dark:border-amber-700/60 bg-amber-50 dark:bg-amber-950/40 hover:bg-amber-100 dark:hover:bg-amber-900/50 text-amber-800 dark:text-amber-300 px-3.5 py-2.5 text-sm font-semibold transition flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed";
+        btn.innerHTML = `<i class="fa-solid fa-rotate-left"></i> <span>Falladas (<span id="missed-count">${state.missedIds.size}</span>)</span>`;
+      }
+      btn.disabled = state.missedIds.size === 0 && !state.reviewMissedMode;
+      renderMissedList();
+    }
+
+    function generateOptions(correctItem, direction) {
+      // 1. Buscar estrictamente dentro de la misma subcategoría gramatical/semántica
+      let primaryPool = VOCABULARY.filter(
+        item => item.subcat === correctItem.subcat && item.id !== correctItem.id
+      );
+
+      const correctText = direction === 'EN_ES' ? correctItem.es : correctItem.en;
+      const distractors = [];
+      const usedTexts = new Set([correctText.trim().toLowerCase()]);
+
+      for (const candidate of shuffleArray(primaryPool)) {
+        const text = direction === 'EN_ES' ? candidate.es : candidate.en;
+        const normalized = text.trim().toLowerCase();
+        if (!usedTexts.has(normalized)) {
+          usedTexts.add(normalized);
+          distractors.push(candidate);
+        }
+        if (distractors.length === 3) break;
+      }
+
+      // 2. Si la subcategoría tiene menos de 4 elementos (p. ej. A_verbs tiene 3),
+      // complementar únicamente con subcategorías gramaticalmente afines (p. ej. E_verbs)
+      if (distractors.length < 3) {
+        const relatedSubcats = RELATED_SUBCATEGORIES[correctItem.subcat] || [];
+        const fallbackPool = VOCABULARY.filter(
+          item => relatedSubcats.includes(item.subcat) && item.id !== correctItem.id
+        );
+
+        for (const candidate of shuffleArray(fallbackPool)) {
+          const text = direction === 'EN_ES' ? candidate.es : candidate.en;
+          const normalized = text.trim().toLowerCase();
+          if (!usedTexts.has(normalized)) {
+            usedTexts.add(normalized);
+            distractors.push(candidate);
+          }
+          if (distractors.length === 3) break;
+        }
+      }
+
+      return shuffleArray([correctItem, ...distractors]);
+    }
+
+    function renderCurrentQuestion() {
+      if (state.currentIndex >= state.deck.length) {
+        showSummary();
+        return;
+      }
+
+      state.answered = false;
+      const item = state.deck[state.currentIndex];
+      const selectedDir = document.getElementById('direction-select').value;
+      const direction = selectedDir === 'MIXED'
+        ? (Math.random() < 0.5 ? 'EN_ES' : 'ES_EN')
+        : selectedDir;
+      state.currentDirection = direction;
+
+      // Actualizar cabecera con tema y subcategoría específica
+      const subcatLabel = SUBCATEGORIES[item.subcat] ? ` · ${SUBCATEGORIES[item.subcat]}` : '';
+      document.getElementById('question-category-badge').textContent = `${CATEGORIES[item.cat]}${subcatLabel}`;
+      document.getElementById('progress-current').textContent = state.currentIndex + 1;
+      document.getElementById('progress-total').textContent = state.deck.length;
+      const pct = ((state.currentIndex) / state.deck.length) * 100;
+      document.getElementById('progress-bar').style.width = `${pct}%`;
+
+      document.getElementById('round-label').textContent = state.reviewMissedMode
+        ? "Modo Repaso: Palabras falladas"
+        : "Progreso de la ronda actual";
+
+      // Mostrar palabra según dirección
+      const promptSubtitle = document.getElementById('prompt-subtitle');
+      const questionWord = document.getElementById('question-word');
+      const btnSpeak = document.getElementById('btn-speak');
+
+      if (direction === 'EN_ES') {
+        promptSubtitle.textContent = "¿Qué significa en español?";
+        questionWord.textContent = item.en;
+        btnSpeak.classList.remove('hidden');
+      } else {
+        promptSubtitle.textContent = "¿Cómo se dice en inglés?";
+        questionWord.textContent = item.es;
+        btnSpeak.classList.add('hidden');
+      }
+
+      // Ocultar feedback
+      const feedbackBar = document.getElementById('feedback-bar');
+      feedbackBar.classList.add('hidden');
+
+      // Generar 4 opciones dentro de la misma subcategoría
+      state.currentOptions = generateOptions(item, direction);
+      const container = document.getElementById('options-container');
+      container.innerHTML = '';
+
+      state.currentOptions.forEach((opt, idx) => {
+        const optionLabel = direction === 'EN_ES' ? opt.es : opt.en;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.dataset.id = opt.id;
+        btn.onclick = () => handleAnswer(opt, btn);
+        btn.className = "option-btn group w-full text-left p-4 rounded-2xl border-2 border-slate-200 dark:border-slate-700 bg-slate-50/60 dark:bg-slate-800/60 hover:bg-indigo-50/70 dark:hover:bg-indigo-950/60 hover:border-indigo-300 dark:hover:border-indigo-500 transition-all flex items-center gap-3.5 active:scale-[0.99]";
+
+        btn.innerHTML = `
+          <span class="w-8 h-8 rounded-xl bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 group-hover:border-indigo-300 dark:group-hover:border-indigo-500 group-hover:text-indigo-600 dark:group-hover:text-indigo-300 text-slate-500 dark:text-slate-300 font-bold text-xs flex items-center justify-center shrink-0 shadow-xs transition-colors">
+            ${idx + 1}
+          </span>
+          <span class="font-semibold text-sm sm:text-base text-slate-800 dark:text-slate-100 leading-snug">${esc(optionLabel)}</span>
+        `;
+        container.appendChild(btn);
+      });
+
+      // Re-disparar animación suave de tarjeta
+      const card = document.getElementById('quiz-card');
+      card.classList.remove('animate-pop');
+      void card.offsetWidth;
+      card.classList.add('animate-pop');
+    }
+
+    function handleAnswer(selectedOption, clickedBtn) {
+      if (state.answered) return;
+      state.answered = true;
+
+      const currentItem = state.deck[state.currentIndex];
+      const isCorrect = selectedOption.id === currentItem.id;
+      const direction = state.currentDirection;
+      const allButtons = document.querySelectorAll('.option-btn');
+
+      // Pronunciar automáticamente en inglés al responder para reforzar memoria auditiva
+      speakText(currentItem.en);
+
+      allButtons.forEach(btn => {
+        btn.disabled = true;
+        btn.classList.remove(
+          'hover:bg-indigo-50/70',
+          'dark:hover:bg-indigo-950/60',
+          'hover:border-indigo-300',
+          'dark:hover:border-indigo-500'
+        );
+        const btnId = btn.dataset.id;
+
+        if (btnId === currentItem.id) {
+          btn.classList.remove('border-slate-200', 'dark:border-slate-700', 'bg-slate-50/60', 'dark:bg-slate-800/60');
+          btn.classList.add('border-emerald-500', 'dark:border-emerald-400', 'bg-emerald-50', 'dark:bg-emerald-950/70', 'text-emerald-900', 'dark:text-emerald-100');
+          const badge = btn.querySelector('span:first-child');
+          badge.classList.remove('bg-white', 'dark:bg-slate-700', 'text-slate-500', 'dark:text-slate-300', 'border-slate-200', 'dark:border-slate-600');
+          badge.classList.add('bg-emerald-500', 'text-white', 'border-emerald-500');
+          btn.insertAdjacentHTML('beforeend', '<i class="fa-solid fa-circle-check text-emerald-600 dark:text-emerald-400 text-lg ml-auto"></i>');
+        } else if (btn === clickedBtn && !isCorrect) {
+          btn.classList.remove('border-slate-200', 'dark:border-slate-700', 'bg-slate-50/60', 'dark:bg-slate-800/60');
+          btn.classList.add('border-rose-500', 'dark:border-rose-400', 'bg-rose-50', 'dark:bg-rose-950/70', 'text-rose-900', 'dark:text-rose-100', 'animate-shake');
+          const badge = btn.querySelector('span:first-child');
+          badge.classList.remove('bg-white', 'dark:bg-slate-700', 'text-slate-500', 'dark:text-slate-300', 'border-slate-200', 'dark:border-slate-600');
+          badge.classList.add('bg-rose-500', 'text-white', 'border-rose-500');
+          btn.insertAdjacentHTML('beforeend', '<i class="fa-solid fa-circle-xmark text-rose-600 dark:text-rose-400 text-lg ml-auto"></i>');
+        } else {
+          btn.classList.add('opacity-45');
+        }
+      });
+
+      const feedbackBar = document.getElementById('feedback-bar');
+      const feedbackMsg = document.getElementById('feedback-message');
+      feedbackBar.classList.remove('hidden');
+
+      if (isCorrect) {
+        state.correctCount++;
+        state.streak++;
+        // Si estábamos repasando falladas y la acierta, la sacamos de la lista de falladas
+        if (state.reviewMissedMode) {
+          state.missedIds.delete(currentItem.id);
+        }
+        feedbackMsg.className = "flex items-center gap-2.5 text-sm sm:text-base font-bold text-emerald-700 dark:text-emerald-300";
+        feedbackMsg.innerHTML = `<i class="fa-solid fa-circle-check text-xl text-emerald-500 dark:text-emerald-400"></i> <span>¡Correcto! Muy bien.</span>`;
+      } else {
+        state.wrongCount++;
+        state.streak = 0;
+        state.missedIds.add(currentItem.id);
+        const rightTranslation = direction === 'EN_ES' ? currentItem.es : currentItem.en;
+        feedbackMsg.className = "flex items-center gap-2.5 text-sm sm:text-base font-bold text-rose-700 dark:text-rose-300";
+        feedbackMsg.innerHTML = `<i class="fa-solid fa-circle-xmark text-xl text-rose-500 dark:text-rose-400"></i> <span>Incorrecto. Significa: <u class="decoration-rose-400">${esc(rightTranslation)}</u></span>`;
+      }
+
+      // Actualizar barra de progreso incluyendo la pregunta actual
+      const pct = ((state.currentIndex + 1) / state.deck.length) * 100;
+      document.getElementById('progress-bar').style.width = `${pct}%`;
+
+      updateMissedButtonUI();
+      updateStatsUI();
+    }
+
+    function nextQuestion() {
+      state.currentIndex++;
+      renderCurrentQuestion();
+    }
+
+    function updateStatsUI() {
+      document.getElementById('stat-correct').textContent = state.correctCount;
+      document.getElementById('stat-wrong').textContent = state.wrongCount;
+      document.getElementById('stat-streak').textContent = state.streak;
+
+      const totalAnswered = state.correctCount + state.wrongCount;
+      const accuracy = totalAnswered === 0 ? 0 : Math.round((state.correctCount / totalAnswered) * 100);
+      document.getElementById('stat-accuracy').textContent = `${accuracy}%`;
+    }
+
+    function showSummary() {
+      document.getElementById('quiz-card').classList.add('hidden');
+      const summaryCard = document.getElementById('summary-card');
+      summaryCard.classList.remove('hidden');
+
+      document.getElementById('summary-correct').textContent = state.correctCount;
+      document.getElementById('summary-wrong').textContent = state.wrongCount;
+      const total = state.correctCount + state.wrongCount;
+      const accuracy = total === 0 ? 0 : Math.round((state.correctCount / total) * 100);
+      document.getElementById('summary-accuracy').textContent = `${accuracy}%`;
+
+      const summaryMissedBtn = document.getElementById('summary-btn-missed');
+      if (state.missedIds.size > 0) {
+        summaryMissedBtn.classList.remove('hidden');
+        document.getElementById('summary-missed-num').textContent = state.missedIds.size;
+      } else {
+        summaryMissedBtn.classList.add('hidden');
+      }
+    }
+
+    // =========================================================================
+    // NAVEGACIÓN DE PESTAÑAS Y GLOSARIO
+    // =========================================================================
+    function renderGlossary() {
+      const query = document.getElementById('glossary-search').value.toLowerCase().trim();
+      const catFilter = document.getElementById('glossary-category').value;
+      const listContainer = document.getElementById('glossary-list');
+
+      const filtered = VOCABULARY.filter(item => {
+        const matchesCat = catFilter === 'ALL' || item.cat === catFilter;
+        const matchesQuery = !query || item.en.toLowerCase().includes(query) || item.es.toLowerCase().includes(query);
+        return matchesCat && matchesQuery;
+      });
+
+      document.getElementById('glossary-visible-count').textContent = filtered.length;
+
+      if (filtered.length === 0) {
+        listContainer.innerHTML = `
+          <div class="p-8 text-center text-slate-500 dark:text-slate-400 text-sm">
+            No se encontraron términos que coincidan con "${esc(query)}".
+          </div>
+        `;
+        return;
+      }
+
+      listContainer.innerHTML = filtered.map(item => `
+        <div class="p-4 sm:px-6 flex flex-col sm:flex-row sm:items-center justify-between gap-2 hover:bg-slate-50 dark:hover:bg-slate-800/60 transition">
+          <div class="flex items-start sm:items-center gap-3">
+            <button onclick="speakText('${item.en.replace(/'/g, "\\'")}')" title="Escuchar" class="w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-950/80 hover:bg-indigo-100 dark:hover:bg-indigo-900 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0 mt-0.5 sm:mt-0 transition">
+              <i class="fa-solid fa-volume-high text-xs"></i>
+            </button>
+            <div>
+              <div class="font-bold text-slate-900 dark:text-white text-sm sm:text-base">${item.en}</div>
+              <div class="text-xs text-slate-400 dark:text-slate-400">${CATEGORIES[item.cat]}</div>
+            </div>
+          </div>
+          <div class="sm:text-right pl-11 sm:pl-0 font-medium text-slate-700 dark:text-slate-200 text-sm sm:text-base">
+            ${item.es}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // =========================================================================
+    // NUEVAS SECCIONES: HUECOS, GRAMÁTICA Y DEFINICIONES
+    // =========================================================================
+    const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    const disp = it => it.en.split(' / ')[0].trim();
+    const vid = id => VOCABULARY.find(v => v.id === id);
+    const TABS = [['quiz','fa-gamepad','Test'],['gap','fa-pen-to-square','Huecos'],['grammar','fa-graduation-cap','Gramática'],['defs','fa-spell-check','Definiciones'],['glossary','fa-book-open','Glosario']];
+    const TAB_ON = "px-3 py-1.5 rounded-lg text-sm font-semibold bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-300 shadow-sm transition-all flex items-center gap-2";
+    const TAB_OFF = "px-3 py-1.5 rounded-lg text-sm font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-all flex items-center gap-2";
+    const CARD = "bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-lg p-6 sm:p-10 animate-pop";
+    const BTN = "px-6 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-md transition active:scale-95";
+
+    function buildNav() {
+      document.getElementById('main-nav').innerHTML = TABS.map(([id, icon, label]) =>
+        `<button id="tab-${id}" onclick="switchView('${id}')" title="${label}" class="${id === 'quiz' ? TAB_ON : TAB_OFF}"><i class="fa-solid ${icon}"></i><span class="${id === 'quiz' ? '' : 'hidden sm:inline'}">${label}${id === 'glossary' ? ' (<span id="total-count-badge">0</span>)' : ''}</span></button>`).join('');
+    }
+
+    function switchView(view) {
+      TABS.forEach(([id]) => {
+        document.getElementById('view-' + id).classList.toggle('hidden', id !== view);
+        const b = document.getElementById('tab-' + id);
+        b.className = id === view ? TAB_ON : TAB_OFF;
+        b.lastElementChild.classList.toggle('hidden', id !== view && window.innerWidth < 640);
+      });
+      if (view === 'glossary') renderGlossary();
+    }
+
+    function leaveReview() { state.reviewMissedMode = false; updateMissedButtonUI(); resetQuiz(); }
+
+    // ---------- Frases en hueco: [frase, id del vocabulario, ids de distractores (opcional)] ----------
+    const GAP = [
+      ["Send us your ___ with your education and work experience.", "a1"],
+      ["Read the ___ carefully: it lists the daily tasks and responsibilities of the position.", "a4"],
+      ["She works 20 hours a week, so it is a ___ job.", "a9"],
+      ["He has a ___ contract, so he can stay in the company for many years.", "a12"],
+      ["We pay more for ___ when employees work after their normal hours.", "a19"],
+      ["My doctor says I must stay at home: I am on ___.", "a15"],
+      ["The company wants to ___ two new technicians next month.", "a22"],
+      ["My grandfather is going to ___ next year, when he is 65.", "a23"],
+      ["She works from home three days a week, so her job allows ___.", "a16"],
+      ["I gave the name of my old boss so the company can ask for ___.", "a25"],
+      ["Chloe does not like meeting new people; she is quite ___.", "b19"],
+      ["Good ___ means planning your day so you finish every task before the deadline.", "b5"],
+      ["Knowing how to configure a network is one of your ___.", "b1"],
+      ["He learns any new software in a day: he is a ___.", "b17"],
+      ["Good ___ means a group of people helping each other to reach a common goal.", "b4"],
+      ["The ___ is the main circuit board that connects the CPU, the RAM and the other parts.", "c6"],
+      ["The ___ gives electricity to every component inside the computer.", "c10"],
+      ["The ___ stop the processor from overheating.", "c11", "c7,c8,c13"],
+      ["You need a ___ if you want to play 3D games with high-quality images.", "c9"],
+      ["Use a ___ to read the price codes at the supermarket checkout.", "c27"],
+      ["I wear a ___ so I can listen and speak with my team without disturbing others.", "c31"],
+      ["My phone is dead, but my ___ has enough charge for two more hours.", "c37"],
+      ["A ___ is faster than a hard disk because it has no moving parts.", "c8"],
+      ["Press the ___ to delete the character to the left of the cursor.", "d7"],
+      ["A ___ separates two related parts of a long sentence.", "d17"],
+      ["Every email address needs the ___ between the user name and the domain.", "d27"],
+      ["Press the ___ to cancel a dialog box.", "d9"],
+      ["Use the ___ on the right of the keyboard to type numbers quickly.", "d5"],
+      ["Press the power button to ___ the computer.", "e8", "e9,e11,e4"],
+      ["Never touch the inside of the computer until you ___ it from the power socket.", "e7", "e6,e2,e18"],
+      ["Put the side panel in place and ___ it to the case with a screwdriver.", "e10", "e11,e13,e15"],
+      ["I can ___ the installer from the website to my computer.", "e24", "e23,e25,e26"],
+      ["A technician will ___ the problem to find out why the printer does not print.", "e16", "e2,e3,e21"],
+      ["Our old laptop is very slow, so I need to ___ it by adding more RAM.", "e21", "e1,e19,e22"],
+      ["The company stores all its customer data in a ___.", "e29", "e28,e27,e33"],
+      ["We have too many keyboards in the warehouse: we are ___.", "e32", "e30,e31,e33"],
+      ["Only two cartridges are left, so please ___ them today.", "e33", "e31,e32,e30"],
+      ["This printer is so old that nobody makes drivers for it: it is ___.", "e34", "e35,e45,e41"],
+      ["I like this fan because it is very ___; I cannot hear it.", "e42", "e43,e41,e37"],
+      ["She finished the race after the winner and the runner-up, in ___ place.", "f3", "f2,f4,f1"],
+      ["The RAM slot is ___ the CPU socket and the edge of the motherboard.", "f15", "f16,f19,f21"],
+      ["With the Wi-Fi password you can ___ in the library.", "g1", "g4,g5,g6"],
+      ["Please ___ at the ATM before you take your money.", "g4", "g5,g7,g2"],
+      ["Use the app to ___ to your sister's bank account.", "g5", "g4,g2,g3"],
+      ["Sales reps often ___ to clients using slides.", "g3", "g2,g4,g6"],
+      ["A good administrator must ___ of all the equipment in stock.", "g2", "g1,g3,g5"],
+      ["My ___ pays me at the end of every month.", "g9", "g10,g12,g13"],
+      ["In a job interview, the person who answers the questions is the ___.", "g13", "g12,g9,g10"]
+    ];
+
+    function buildGap() {
+      return GAP.map(([s, id, d]) => {
+        const c = vid(id), seen = new Set([disp(c)]), ds = [];
+        const pool = [...(d ? d.split(',').map(vid) : shuffleArray(VOCABULARY.filter(v => v.subcat === c.subcat && v.id !== id))),
+                      ...shuffleArray(VOCABULARY.filter(v => v.cat === c.cat && v.id !== id))];
+        for (const p of pool) { if (!seen.has(disp(p))) { seen.add(disp(p)); ds.push(p); } if (ds.length === 3) break; }
+        return { q: s, ans: disp(c), opts: shuffleArray([c, ...ds]).map(disp), full: s.replace('___', disp(c)), exp: `<b>${esc(disp(c))}</b> = ${esc(c.es)}` };
+      });
+    }
+
+    // ---------- Definiciones de gramática: [término, español, definición en inglés, ejemplo] ----------
+    const DEFS = [
+      ["Present Simple", "presente simple", "A tense used for routines, habits and general facts. In the third person singular we add -s or -es.", "My day starts at 8 am."],
+      ["Present Continuous", "presente continuo", "A tense made with am, is or are plus a verb ending in -ing, for actions happening now or temporary situations.", "I'm pressing it, but nothing happens."],
+      ["Past Simple", "pasado simple", "A tense used for actions that started and finished at a definite time in the past.", "I gave technical support to staff for two years."],
+      ["Present Perfect", "presente perfecto", "A tense made with have or has plus a past participle, linking an experience or situation in the past to the present.", "I've just completed a course."],
+      ["Future with will", "futuro con will", "A structure with will plus the base verb, used for promises, plans and predictions.", "I'll be in touch."],
+      ["Imperative", "imperativo", "A verb form with no subject that gives instructions, orders or safety warnings.", "Insert the RAM module into its slot."],
+      ["Negative Imperative", "imperativo negativo", "A form that begins with Don't, or Never for a stronger warning, followed by the base verb.", "Never touch anything inside the computer if it's plugged in!"],
+      ["Second Conditional", "segundo condicional", "A structure with if plus the past simple, and would plus the base verb, for unreal or unlikely situations.", "If we had a larger budget, we would hire more staff."],
+      ["Compound Noun", "sustantivo compuesto", "A noun formed by two or more words that together name one single thing.", "mother + board = motherboard"],
+      ["Collocation", "colocación", "A combination of words that native speakers often use together in a natural way.", "keep records / transfer money"],
+      ["Prefix", "prefijo", "A group of letters added at the beginning of a word to change its meaning, often to give the opposite.", "connect → disconnect"],
+      ["Word Family", "familia léxica", "A set of related words that share the same root but have different roles, such as the action, the doer and the receiver.", "employment / employer / employee"]
+    ];
+
+    function buildDefs() {
+      return DEFS.map(([t, es, def, ex]) => ({
+        q: def, ans: t,
+        opts: shuffleArray([t, ...shuffleArray(DEFS.filter(d => d[0] !== t)).slice(0, 3).map(d => d[0])]),
+        full: ex, exp: `<b>${esc(t)}</b> (${esc(es)}) · Ejemplo: <i>${esc(ex)}</i>`
+      }));
+    }
+
+    // ---------- Motor genérico de mini-quiz ----------
+    const MINI = {};
+    function initMini() {
+      MINI.gap = { build: buildGap, title: 'Frases en hueco', sub: 'Elige la palabra o expresión del vocabulario que completa la frase.', gap: true };
+      MINI.defs = { build: buildDefs, title: 'Definiciones de gramática', sub: 'Lee la definición en inglés y elige el término gramatical correcto.', gap: false };
+      Object.keys(MINI).forEach(startMini);
+    }
+    function startMini(k) { const m = MINI[k]; m.items = shuffleArray(m.build()); m.i = 0; m.ok = 0; m.ko = 0; m.done = false; drawMini(k); }
+
+    function drawMini(k) {
+      const m = MINI[k], el = document.getElementById('view-' + k);
+      if (m.i >= m.items.length) {
+        const t = m.ok + m.ko, p = t ? Math.round(m.ok / t * 100) : 0;
+        el.innerHTML = `<div class="${CARD} text-center space-y-4"><div class="text-5xl text-indigo-500"><i class="fa-solid fa-trophy"></i></div><h2 class="text-2xl font-extrabold">¡Ronda completada!</h2><p class="text-slate-500 dark:text-slate-400">${m.ok} aciertos · ${m.ko} fallos · ${p}% de precisión</p><button onclick="startMini('${k}')" class="${BTN}"><i class="fa-solid fa-shuffle mr-2"></i>Nueva ronda mezclada</button></div>`;
+        return;
+      }
+      const it = m.items[m.i]; m.done = false;
+      const q = m.gap ? esc(it.q).replace('___', '<span class="inline-block min-w-[6rem] border-b-2 border-indigo-500 text-indigo-500 text-center mx-1">?</span>') : esc(it.q);
+      el.innerHTML = `<div class="${CARD}">
+        <div class="flex flex-wrap justify-between gap-2 text-xs font-semibold text-slate-500 dark:text-slate-400 mb-2">
+          <span>${m.title}</span><span>${m.i + 1} / ${m.items.length} · ✔ ${m.ok} · ✘ ${m.ko}</span></div>
+        <div class="w-full h-2 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden mb-6"><div class="h-full bg-indigo-600 transition-all" style="width:${m.i / m.items.length * 100}%"></div></div>
+        <p class="text-xs font-semibold uppercase tracking-widest text-slate-400 text-center mb-3">${m.sub}</p>
+        <h2 id="mini-q-${k}" class="text-lg sm:text-2xl font-bold text-center leading-snug py-3">${q}</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 mt-6">${it.opts.map((o, j) => `<button type="button" onclick="miniAnswer('${k}',${j})" class="mo w-full text-left p-4 rounded-2xl border-2 border-slate-200 dark:border-slate-700 bg-slate-50/60 dark:bg-slate-800/60 hover:bg-indigo-50 dark:hover:bg-indigo-950/60 hover:border-indigo-300 transition flex items-center gap-3"><span class="w-8 h-8 rounded-xl bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 text-xs font-bold flex items-center justify-center shrink-0">${j + 1}</span><span class="font-semibold text-sm sm:text-base">${esc(o)}</span></button>`).join('')}</div>
+        <div id="mini-fb-${k}" class="hidden mt-6 pt-5 border-t border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-4"></div></div>
+        <p class="text-center text-xs text-slate-400 dark:text-slate-500 mt-4">Teclas 1-4 para responder · Enter o Espacio para continuar</p>`;
+    }
+
+    function miniAnswer(k, idx) {
+      const m = MINI[k]; if (m.done) return; m.done = true;
+      const it = m.items[m.i], ok = it.opts[idx] === it.ans;
+      ok ? m.ok++ : m.ko++;
+      document.querySelectorAll(`#view-${k} .mo`).forEach((b, j) => {
+        b.disabled = true;
+        if (it.opts[j] === it.ans) b.classList.add('border-emerald-500', 'bg-emerald-50', 'dark:bg-emerald-950/70');
+        else if (j === idx) b.classList.add('border-rose-500', 'bg-rose-50', 'dark:bg-rose-950/70', 'animate-shake');
+        else b.classList.add('opacity-45');
+      });
+      if (m.gap) document.getElementById('mini-q-' + k).innerHTML = esc(it.q).replace('___', `<span class="text-emerald-600 dark:text-emerald-400 underline">${esc(it.ans)}</span>`);
+      const fb = document.getElementById('mini-fb-' + k);
+      fb.classList.remove('hidden');
+      fb.innerHTML = `<div class="text-sm sm:text-base font-semibold ${ok ? 'text-emerald-700 dark:text-emerald-300' : 'text-rose-700 dark:text-rose-300'}">${ok ? '¡Correcto!' : 'Incorrecto.'} ${it.exp}</div><button onclick="miniNext('${k}')" class="${BTN} w-full sm:w-auto">Siguiente <i class="fa-solid fa-arrow-right ml-1"></i></button>`;
+      speakText(it.full, true);
+    }
+    function miniNext(k) { MINI[k].i++; drawMini(k); }
+
+    function miniKey(e) {
+      const k = ['gap', 'defs'].find(v => !document.getElementById('view-' + v).classList.contains('hidden'));
+      if (!k) return false;
+      const m = MINI[k];
+      if (['1', '2', '3', '4'].includes(e.key) && !m.done) { if (m.i < m.items.length) miniAnswer(k, +e.key - 1); }
+      else if ((e.key === 'Enter' || e.key === ' ') && m.done && e.target.tagName !== 'BUTTON') { e.preventDefault(); miniNext(k); }
+      return true;
+    }
+
+    // ---------- Explicación de la gramática ----------
+    const GRAM = [
+      ["1. Present Simple", "Presente simple", "Rutinas, hábitos, hechos generales, estados permanentes y necesidades actuales.", "Forma base del verbo; en 3.ª persona del singular (he, she, it) se añade -s / -es. Negación y pregunta con do / does (don't / doesn't).", [["He wants to use the computer for work.", "Él quiere usar el ordenador para trabajar."], ["We don't have lunch all together.", "No comemos todos juntos."], ["What is your current job?", "¿Cuál es tu trabajo actual?"]]],
+      ["2. Present Continuous", "Presente continuo", "Acciones que ocurren en el momento de hablar y situaciones temporales (frente a la rutina del Present Simple).", "Sujeto + am / is / are + verbo en -ing.", [["I'm pressing it, but nothing happens.", "La estoy pulsando, pero no pasa nada."], ["Stan usually does the inventory, but he's taking this week off.", "Stan suele hacer el inventario, pero esta semana se está tomando libre."], ["Are you working late today?", "¿Estás trabajando hasta tarde hoy?"]]],
+      ["3. Imperative y Negative Imperative", "Imperativo afirmativo y negativo", "Dar instrucciones, órdenes, pasos de un proceso o advertencias de seguridad.", "Afirmativo: infinitivo sin to, sin sujeto. Negativo: Don't + infinitivo (o Never + infinitivo, más enfático).", [["Insert the RAM module into its slot.", "Inserta el módulo de RAM en su ranura."], ["Don't forget to plug in all the power and data cables.", "No olvides enchufar todos los cables de alimentación y de datos."], ["Never touch anything inside the computer if it's plugged in!", "¡Nunca toques nada dentro del ordenador si está enchufado!"]]],
+      ["4. Second Conditional", "Segundo condicional", "Situaciones hipotéticas, irreales o poco probables en presente o futuro; consejos e imaginar resultados distintos a la realidad.", "If + Past Simple, would / 'd + infinitivo. Las cláusulas pueden invertirse (sin coma). En contextos formales se usa were con I / he / she / it.", [["If Chloe were more outgoing, she'd be a better marketing representative.", "Si Chloe fuera más extrovertida, sería una mejor representante de marketing."], ["If we had a larger budget, we would hire more staff.", "Si tuviéramos un presupuesto mayor, contrataríamos más personal."], ["What would you do if the system crashed?", "¿Qué harías si el sistema se cayera?"]]],
+      ["5. Compound Nouns y Collocations", "Sustantivos compuestos y colocaciones", "Compound nouns: dos o más palabras que forman un solo concepto (juntas, separadas o con guion). Colocaciones: combinaciones naturales que conviene aprender juntas.", "mother + board = motherboard · graphics + card = graphics card · ink + jet + printer = ink-jet printer. Colocaciones verbo + sustantivo: access the Internet, keep records, give presentations, enter a PIN, transfer money, do research, carry out transactions.", [["I need a new graphics card.", "Necesito una tarjeta gráfica nueva."], ["Please enter a PIN.", "Introduce un PIN, por favor."]]],
+      ["6. Prefijos de oposición y familias léxicas", "Prefijos opuestos y familias de palabras", "Deducir significados y ampliar vocabulario desde una misma raíz.", "Prefijos un-, dis-, de- invierten el significado: connect → disconnect, plug in → unplug, screw → unscrew, attach → detach. Familias: employment / employer / employee; interview / interviewer / interviewee (acción, agente y receptor).", [["Disconnect the cable before you open the case.", "Desconecta el cable antes de abrir la carcasa."], ["The interviewer asked the interviewee about his experience.", "El entrevistador preguntó al entrevistado por su experiencia."]]],
+      ["7. Tiempos verbales en entrevistas", "Present Simple, Past Simple, Present Perfect y will", "Cada tiempo marca un marco temporal distinto: presente (puesto actual, rasgos estables), pasado simple (hechos cerrados), presente perfecto (experiencia con relevancia hasta hoy) y futuro con will (planes, promesas, condiciones).", "Present Simple: I work as a programmer. · Past Simple: Why did you leave? · Present Perfect: have / has + participio. · Futuro: will + infinitivo.", [["I'm hard-working and I'm good at multi-tasking.", "Soy trabajador y se me da bien hacer varias cosas a la vez."], ["I gave technical support to staff at Grants for two years.", "Di soporte técnico al personal en Grants durante dos años."], ["I've just completed a course from MIT OpenCourseWare.", "Acabo de completar un curso de MIT OpenCourseWare."], ["This job will require working at least three evenings a week.", "Este trabajo requerirá trabajar al menos tres tardes/noches a la semana."]]]
+    ];
+
+    function renderGrammar() {
+      document.getElementById('view-grammar').innerHTML = GRAM.map(([t, es, use, form, ex], i) => `
+        <details ${i === 0 ? 'open' : ''} class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+          <summary class="cursor-pointer p-4 sm:px-6 font-bold text-slate-900 dark:text-white flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1">
+            <span>${esc(t)}</span><span class="text-xs font-medium text-indigo-600 dark:text-indigo-300">${esc(es)}</span></summary>
+          <div class="px-4 sm:px-6 pb-5 space-y-3 text-sm sm:text-base">
+            <p><span class="font-bold text-indigo-600 dark:text-indigo-300">Uso:</span> ${esc(use)}</p>
+            <p><span class="font-bold text-indigo-600 dark:text-indigo-300">Formación:</span> ${esc(form)}</p>
+            <ul class="space-y-2">${ex.map(([en, e]) => `<li class="rounded-xl bg-slate-50 dark:bg-slate-800/60 p-3"><button onclick="speakText(this.dataset.t, true)" data-t="${esc(en)}" title="Escuchar" class="mr-2 text-indigo-600 dark:text-indigo-400"><i class="fa-solid fa-volume-high"></i></button><i class="font-semibold">${esc(en)}</i><div class="text-slate-500 dark:text-slate-400 text-sm mt-1">${esc(e)}</div></li>`).join('')}</ul>
+          </div></details>`).join('');
+    }
+
+
+    // ---------- Listado de falladas bajo el test ----------
+    function renderMissedList() {
+      const list = document.getElementById('missed-list');
+      if (!list) return;
+      const items = VOCABULARY.filter(v => state.missedIds.has(v.id));
+      document.getElementById('missed-list-count').textContent = items.length;
+      list.innerHTML = items.length === 0
+        ? '<div class="p-6 text-center text-sm text-slate-500 dark:text-slate-400">Aún no has fallado ninguna palabra. ¡Sigue así!</div>'
+        : items.map(it => `
+          <div class="p-3 sm:px-6 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <button onclick="speakText(vid('${it.id}').en)" title="Escuchar" class="w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-950/80 hover:bg-indigo-100 dark:hover:bg-indigo-900 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0"><i class="fa-solid fa-volume-high text-xs"></i></button>
+              <div class="min-w-0">
+                <div class="font-bold text-sm sm:text-base text-slate-900 dark:text-white break-words">${esc(it.en)}</div>
+                <div class="text-sm text-slate-600 dark:text-slate-300 break-words">${esc(it.es)}</div>
+              </div>
+            </div>
+            <button onclick="forgetMissed('${it.id}')" title="Ya me la sé: quitar de la lista" class="shrink-0 w-8 h-8 rounded-lg text-emerald-600 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/60 transition"><i class="fa-solid fa-check"></i></button>
+          </div>`).join('');
+    }
+    function forgetMissed(id) { state.missedIds.delete(id); updateMissedButtonUI(); }
+    function clearMissed() { state.missedIds.clear(); if (state.reviewMissedMode) { state.reviewMissedMode = false; updateMissedButtonUI(); resetQuiz(); } else updateMissedButtonUI(); }
+
+    // =========================================================================
+    // ATAJOS DE TECLADO
+    // =========================================================================
+    document.addEventListener('keydown', (e) => {
+      // Ignorar si estamos escribiendo en el buscador del glosario
+      if (document.activeElement.tagName === 'INPUT') return;
+      if (miniKey(e)) return;
+      if (e.target.tagName === 'BUTTON' && (e.key === ' ' || e.key === 'Enter')) return;
+
+      const quizVisible = !document.getElementById('view-quiz').classList.contains('hidden');
+      const cardVisible = !document.getElementById('quiz-card').classList.contains('hidden');
+      if (!quizVisible || !cardVisible) return;
+
+      if (['1', '2', '3', '4'].includes(e.key) && !state.answered) {
+        const index = parseInt(e.key, 10) - 1;
+        const buttons = document.querySelectorAll('.option-btn');
+        if (buttons[index]) {
+          buttons[index].click();
+        }
+      } else if ((e.key === ' ' || e.key === 'Enter') && state.answered) {
+        e.preventDefault();
+        nextQuestion();
+      } else if (e.key.toLowerCase() === 'r') {
+        speakCurrentWord();
+      }
+    });
+
+    // =========================================================================
+    // INICIALIZACIÓN
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      buildNav();
+      renderGrammar();
+      initMini();
+      syncThemeIcon();
+      document.getElementById('total-count-badge').textContent = VOCABULARY.length;
+      updateMissedButtonUI();
+      resetQuiz();
+    });
+  </script>
+</body>
+</html>
